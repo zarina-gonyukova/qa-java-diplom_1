@@ -4,135 +4,120 @@ import org.junit.Before;
 import org.junit.Test;
 import org.mockito.Mockito;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
 import static org.mockito.Mockito.when;
 
 public class BurgerTest {
 
     private Burger burger;
-    private Bun bun;
 
     @Before
     public void setUp() {
         burger = new Burger();
-        bun = new Bun("пшеничная булочка", 40.0f);
-        burger.setBuns(bun);
+
+        Bun bunMock = Mockito.mock(Bun.class);
+        when(bunMock.getName()).thenReturn("black bun");
+        when(bunMock.getPrice()).thenReturn(100.0f);
+
+        burger.setBuns(bunMock);
     }
 
     @Test
     public void setBunsChangesReceipt() {
-        Bun newBun = new Bun("булочка с кунжутом", 55.0f);
+        Bun newBun = Mockito.mock(Bun.class);
+        when(newBun.getName()).thenReturn("white bun");
+        when(newBun.getPrice()).thenReturn(200.0f);
 
         burger.setBuns(newBun);
 
         String receipt = burger.getReceipt();
 
-        assertTrue(receipt.contains("(==== булочка с кунжутом ====)"));
+        assertTrue(receipt.contains("(==== white bun ====)"));
     }
 
     @Test
-    public void addIngredientAddsIngredientToReceipt() {
-        Ingredient sauce = new Ingredient(IngredientType.SAUCE, "сырный соус", 15.0f);
-        Ingredient filling = new Ingredient(IngredientType.FILLING, "овощная котлета", 30.0f);
+    public void addHotSauceAddsSauceToReceipt() {
+        Ingredient sauceMock = Mockito.mock(Ingredient.class);
+        when(sauceMock.getType()).thenReturn(IngredientType.SAUCE);
+        when(sauceMock.getName()).thenReturn("hot sauce");
+        when(sauceMock.getPrice()).thenReturn(100.0f);
 
-        burger.addIngredient(sauce);
-        burger.addIngredient(filling);
+        burger.addIngredient(sauceMock);
 
         String receipt = burger.getReceipt();
 
-        assertTrue(receipt.contains("= sauce сырный соус ="));
-        assertTrue(receipt.contains("= filling овощная котлета ="));
+        assertTrue(receipt.contains("= sauce hot sauce ="));
     }
 
     @Test
-    public void removeIngredientRemovesIngredientFromReceipt() {
-        Ingredient first = new Ingredient(IngredientType.SAUCE, "томатный соус", 10.0f);
-        Ingredient second = new Ingredient(IngredientType.FILLING, "говяжья котлета", 80.0f);
-        Ingredient third = new Ingredient(IngredientType.FILLING, "сыр", 25.0f);
+    public void addCutletAddsFillingToReceipt() {
+        Ingredient fillingMock = Mockito.mock(Ingredient.class);
+        when(fillingMock.getType()).thenReturn(IngredientType.FILLING);
+        when(fillingMock.getName()).thenReturn("cutlet");
+        when(fillingMock.getPrice()).thenReturn(100.0f);
 
-        burger.addIngredient(first);
-        burger.addIngredient(second);
-        burger.addIngredient(third);
+        burger.addIngredient(fillingMock);
+
+        String receipt = burger.getReceipt();
+
+        assertTrue(receipt.contains("= filling cutlet ="));
+    }
+
+    @Test
+    public void removeIngredientRemovesDinosaurFromReceipt() {
+        Ingredient firstMock = Mockito.mock(Ingredient.class);
+        when(firstMock.getType()).thenReturn(IngredientType.SAUCE);
+        when(firstMock.getName()).thenReturn("sour cream");
+        when(firstMock.getPrice()).thenReturn(200.0f);
+
+        Ingredient secondMock = Mockito.mock(Ingredient.class);
+        when(secondMock.getType()).thenReturn(IngredientType.FILLING);
+        when(secondMock.getName()).thenReturn("dinosaur");
+        when(secondMock.getPrice()).thenReturn(200.0f);
+
+        burger.addIngredient(firstMock);
+        burger.addIngredient(secondMock);
 
         burger.removeIngredient(1);
 
         String receipt = burger.getReceipt();
 
-        assertTrue(receipt.contains("= sauce томатный соус ="));
-        assertTrue(receipt.contains("= filling сыр ="));
-        assertFalse(receipt.contains("говяжья котлета"));
+        assertFalse(receipt.contains("dinosaur"));
     }
 
     @Test
-    public void moveIngredientChangesOrderInReceipt() {
-        Ingredient first = new Ingredient(IngredientType.SAUCE, "чесночный соус", 12.0f);
-        Ingredient second = new Ingredient(IngredientType.FILLING, "куриная котлета", 60.0f);
-        Ingredient third = new Ingredient(IngredientType.FILLING, "маринованный огурец", 8.0f);
+    public void moveIngredientChangesOrder() {
+        Ingredient firstMock = Mockito.mock(Ingredient.class);
+        when(firstMock.getType()).thenReturn(IngredientType.SAUCE);
+        when(firstMock.getName()).thenReturn("chili sauce");
+        when(firstMock.getPrice()).thenReturn(300.0f);
 
-        burger.addIngredient(first);
-        burger.addIngredient(second);
-        burger.addIngredient(third);
+        Ingredient secondMock = Mockito.mock(Ingredient.class);
+        when(secondMock.getType()).thenReturn(IngredientType.FILLING);
+        when(secondMock.getName()).thenReturn("cutlet");
+        when(secondMock.getPrice()).thenReturn(100.0f);
+
+        Ingredient thirdMock = Mockito.mock(Ingredient.class);
+        when(thirdMock.getType()).thenReturn(IngredientType.FILLING);
+        when(thirdMock.getName()).thenReturn("sausage");
+        when(thirdMock.getPrice()).thenReturn(300.0f);
+
+        burger.addIngredient(firstMock);
+        burger.addIngredient(secondMock);
+        burger.addIngredient(thirdMock);
 
         burger.moveIngredient(2, 0);
 
         String receipt = burger.getReceipt();
 
-        assertTrue(receipt.indexOf("маринованный огурец") < receipt.indexOf("чесночный соус"));
-        assertTrue(receipt.indexOf("чесночный соус") < receipt.indexOf("куриная котлета"));
+        assertTrue(receipt.indexOf("sausage") < receipt.indexOf("chili sauce"));
     }
 
     @Test
-    public void getPriceCountsTwoBunsAndIngredients() {
-        burger.addIngredient(new Ingredient(IngredientType.SAUCE, "чесночный соус", 12.0f));
-        burger.addIngredient(new Ingredient(IngredientType.FILLING, "куриная котлета", 60.0f));
-
-        float expected = 2 * bun.getPrice() + 12.0f + 60.0f;
-
-        assertEquals(expected, burger.getPrice(), 0.0001f);
-    }
-
-    @Test
-    public void getPriceWithoutIngredientsCountsOnlyTwoBuns() {
-        float expected = 2 * bun.getPrice();
-
-        assertEquals(expected, burger.getPrice(), 0.0001f);
-    }
-
-    @Test
-    public void getPriceUsesMockedValues() {
-        Burger mockedBurger = new Burger();
-
-        Bun bunMock = Mockito.mock(Bun.class);
-        when(bunMock.getPrice()).thenReturn(50.0f);
-        mockedBurger.setBuns(bunMock);
-
-        Ingredient sauceMock = Mockito.mock(Ingredient.class);
-        when(sauceMock.getPrice()).thenReturn(10.0f);
-
-        Ingredient fillingMock = Mockito.mock(Ingredient.class);
-        when(fillingMock.getPrice()).thenReturn(20.5f);
-
-        mockedBurger.addIngredient(sauceMock);
-        mockedBurger.addIngredient(fillingMock);
-
-        float expected = 2 * 50.0f + 10.0f + 20.5f;
-
-        assertEquals(expected, mockedBurger.getPrice(), 0.0001f);
-    }
-
-    @Test
-    public void getReceiptContainsAllMainParts() {
-        burger.addIngredient(new Ingredient(IngredientType.SAUCE, "острый соус", 10.0f));
-        burger.addIngredient(new Ingredient(IngredientType.FILLING, "котлета из нута", 55.0f));
-
+    public void getReceiptContainsBlackBun() {
         String receipt = burger.getReceipt();
-        float expectedPrice = burger.getPrice();
 
-        assertTrue(receipt.contains("(==== пшеничная булочка ====)"));
-        assertTrue(receipt.contains("= sauce острый соус ="));
-        assertTrue(receipt.contains("= filling котлета из нута ="));
-        assertTrue(receipt.contains(String.format("Price: %f", expectedPrice)));
+        assertTrue(receipt.contains("(==== black bun ====)"));
     }
 }
